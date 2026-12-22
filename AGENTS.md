@@ -18,8 +18,10 @@ MCP クライアント  ⇐ stdio ⇒  blender-mcp  ⇐ TCP localhost:9876 ⇒  
 ### 使うとき
 
 1. Blender で対象の `.blend` を開いておく。アドオンは Blender の起動時に `localhost:9876` で待ち受けを始める。
-2. `get_objects_summary` などでシーンを調べてから操作する。
-3. 変更は開いている Blender の中に入る。ファイルには、保存するまで残らない。
+2. `get_blendfile_summary_path_info` で、開いているファイルが自分のチェックアウトのものかを確かめる。
+   接続先は `localhost:9876` で待ち受けている Blender で、どのチェックアウトから呼んだかとは関係しない。
+3. `get_objects_summary` などでシーンを調べてから操作する。
+4. 変更は開いている Blender の中に入る。ファイルには、保存するまで残らない。
 
 ツールが Blender に届かないときは、Blender が起動しているかと、9876 番が待ち受けているかを確かめる。
 
@@ -43,7 +45,7 @@ python -m venv .venv-blender-mcp
 Claude Code は、`.mcp.json` のサーバーを初めて使うときに承認を求める。
 
 **アドオン**は、マシンと Blender のバージョンごとに 1 回入れる。サーバーと同じタグのソースからビルドして入れる。
-`<src>` はソースを置く場所、`<out>` は zip の出力先、`<blender>` は `blender.exe` のパス。
+`<src>` はソースを置く場所、`<out>` は zip の出力先（既にあるディレクトリ）、`<blender>` は `blender.exe` のパス。
 
 ```powershell
 git clone --depth 1 --branch v1.0.3 https://projects.blender.org/lab/blender_mcp.git <src>
@@ -57,8 +59,9 @@ git clone --depth 1 --branch v1.0.3 https://projects.blender.org/lab/blender_mcp
 & <blender> --command extension install-file -r user_default --enable <out>\mcp-1.0.3.zip
 ```
 
-入れたあと、Blender の Preferences → System → Network で **Allow Online Access** を有効にする。
-無効のままだと、アドオンは待ち受けを始めない。
+入れたあと、Blender の Preferences → System → Network で **Allow Online Access** を有効にして、Blender を起動し直す。
+アドオンが待ち受けを始めるかどうかは Blender の起動時に決まり、無効のまま起動した Blender は、あとから有効にしても待ち受けを始めない。
+起動し直さないときは、Preferences → Add-ons の「MCP」の設定にある **Start MCP Bridge Server** を押す。
 
 ### 確かめ方
 
@@ -68,4 +71,7 @@ Claude Code では、登録とサーバーの起動を次のコマンドで確�
 claude mcp get blender
 ```
 
-`Connected` は、サーバーを起動できたことを表す。Blender まで届いているかは、`get_objects_summary` を呼んで確かめる。
+結果の `Status` は、次のように読む。
+
+- `Pending approval`: まだ承認していない。このフォルダで `claude` を起動して、求められた承認をする。
+- `Connected`: サーバーを起動できた。Blender まで届いているかは、`get_objects_summary` を呼んで確かめる。
