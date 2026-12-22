@@ -1,3 +1,4 @@
 *.blend1
 *.import
 /*.png
+/.venv-blender-mcp/
